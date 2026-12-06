@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+
+# Data (raw data is large and lives outside the repo; see data/README.md)
+data/raw/
+data/processed/
+
+# Trained models (large, reproducible from the training scripts)
+models/
+*.keras
+*.h5
+*.pkl
+
+# Streamlit / OS
+.streamlit/
+.DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints/
