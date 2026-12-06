@@ -1,0 +1,14 @@
+# Pakistan AQI Predictor - Python dependencies
+# Install with: pip install -r requirements.txt
+# TensorFlow is the primary ANN/LSTM implementation. On a lab PC without
+# TensorFlow, the model scripts fall back to sklearn (MLPRegressor for
+# the ANN, a lag baseline for the LSTM) and say so in their output;
+# a fallback run is NOT a Keras run.
+pandas>=2.0
+numpy>=1.24
+scikit-learn>=1.3
+openpyxl>=3.1
+requests>=2.31
+matplotlib>=3.7
+streamlit>=1.30
+tensorflow>=2.15
