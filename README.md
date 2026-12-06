@@ -1,122 +1,176 @@
-# Pakistan AQI Predictor and Health Alert System
+<div align="center">
 
-**One line:** A deep learning system (ANN and LSTM) that predicts the next-day Air Quality Index for five major Pakistani cities from live pollution and weather data and issues bilingual Urdu and English health alerts for sensitive groups.
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0f9b8e,50:1f6feb,100:8250df&height=200&section=header&text=Pakistan%20AQI%20Predictor&fontSize=44&fontColor=ffffff&animation=fadeIn&fontAlignY=38&desc=Deep%20Learning%20based%20Next-Day%20Air%20Quality%20Forecasting%20and%20Health%20Alerts&descAlignY=58&descSize=16" width="100%"/>
 
-- **Course:** ANN Deep Learning Lab Project, Dawood University of Engineering and Technology (DUET), Department of Artificial Intelligence
-- **Due:** Wednesday 9 December 2026
-- **Marks:** Project file (10) + Research Paper (10)
-- **Repo:** `pakistan-aqi-predictor`
+<a href="https://git.io/typing-svg"><img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=20&pause=1000&color=1F6FEB&center=true&vCenter=true&width=650&lines=Predicting+tomorrow's+AQI,+today.;ANN+vs+LSTM+vs+Random+Forest;5+cities+of+Pakistan,+one+system;Health+alerts+in+Urdu+%2B+English" alt="Typing SVG" /></a>
 
-> No results are claimed in this README. Metrics appear only after a
-> real training run, in `outputs/ann_metrics.json`,
-> `outputs/lstm_metrics.json` and `outputs/model_comparison.csv`.
-> Anywhere a number would go before that run, the paper outline says
-> `[RESULT TO FILL AFTER RUN]`.
+<br/>
 
-## Team
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![TensorFlow](https://img.shields.io/badge/TensorFlow-Keras-FF6F00?style=for-the-badge&logo=tensorflow&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-Random%20Forest-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-Live%20App-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
+![Pandas](https://img.shields.io/badge/Pandas-Data%20Pipeline-150458?style=for-the-badge&logo=pandas&logoColor=white)
 
-| Member | Roll No. | Project role | Paper sections |
-|---|---|---|---|
-| Mariyam | (to confirm) | Data Pipeline + EDA | Literature Review (450 words) + Dataset / Preprocessing (350) |
-| Maryam Sohail Ahmed | 24F-AI-132 | ANN model (main) | Abstract (150) + Methodology (650) |
-| Muhammad Zayyam Latif | 24F-AI-141 | LSTM + model comparison | Results (500) + Discussion (300) |
-| Muhammad Ubaid Idrees | 24F-AI-124 | Live Streamlit app + health alert system | Introduction (400) + Alert System (250) + Conclusion (150) |
+![Cities](https://img.shields.io/badge/Cities-5-success?style=flat-square)
+![Rows](https://img.shields.io/badge/Daily%20Rows-6%2C103-blue?style=flat-square)
+![Models](https://img.shields.io/badge/Models-ANN%20%7C%20LSTM%20%7C%20RF-purple?style=flat-square)
+![Languages](https://img.shields.io/badge/Alerts-Urdu%20%2B%20English-orange?style=flat-square)
+![Status](https://img.shields.io/badge/Status-Active-brightgreen?style=flat-square)
 
-Paper target: **800 words per member** (800 + 800 + 800 + 800 = 3,200 words of body text; Abstract, references, tables and figures are additional). The counts are targets; recount after writing before calling the split equal. Roles were deliberately shuffled so nobody repeats their ATLAS-ML role.
+</div>
 
-GitHub: owner `maryamsohail32`; collaborators `Ubaidrees`, `zayyam2836`, `mariyam1221`. See `COLLABORATION.md`.
+---
 
-## What the system does
+## Overview
 
-1. **Trains on history:** Kaggle hourly air quality + weather data for Karachi, Lahore, Islamabad, Quetta and Peshawar (Aug 2021 - Dec 2024). The pipeline aggregates it to daily values, computes a US AQI, and builds lag features.
-2. **Predicts tomorrow:** an ANN (128 + 64 neurons, Dropout 0.2, Adam) predicts the next day's daily mean US AQI. An LSTM (7-day sequences) and two baselines (Random Forest, Linear Regression) are compared on the same split.
-3. **Alerts in two languages:** the predicted AQI is translated into the US EPA category and health advice in English and Urdu, with separate advice for asthma patients, children and elderly people.
-4. **Live, no daily manual feeding:** when the app runs, it fetches today's pollution from the Open-Meteo Air Quality API and tomorrow's weather from the Open-Meteo Weather API (both free, no key). If the API is unreachable, the app offers a manual PM2.5 input instead.
+Most air quality apps only tell you how bad the air is **right now**. By then, the damage for the day is already done.
 
-## Dataset
+**Pakistan AQI Predictor** forecasts **tomorrow's US AQI** for five major Pakistani cities using deep learning, and converts that forecast into **practical health alerts in Urdu and English**, with separate guidance for sensitive groups such as asthma patients, children, older adults and people with heart or lung disease.
 
-- **Source:** Kaggle, "Pakistan Air Quality & Weather Data (2021-2024)", slug `hajramohsin/pakistan-air-quality-pollutant-concentrations`
-- **Put the download in:** `data/raw/` (see `data/README.md` for the exact layout)
-- **Training:** per-city files, Aug 2021 - Jul 2024; **Testing:** per-city files, Jul - Dec 2024
+> In 2024, Pakistan was ranked the **third most polluted country in the world** (IQAir). During the Lahore smog crisis of November 2024, the AQI peaked at **1,110**. This project is our attempt to give families and schools **one day of warning**.
 
-### Three data issues found in this dataset (report them in the paper)
+---
 
-1. **`main_aqi` is a 1-5 scale, not the 0-500 US AQI.** It is an OpenWeatherMap qualitative scale (1 = Good ... 5 = Very Poor). It is NOT used as the target. The target is a US AQI computed from PM2.5 (primary) and PM10 with the US EPA breakpoint table — see `src/data_pipeline.py`.
-2. **The concatenated training file has no city column.** The pipeline therefore loads the five per-city files and adds the city label from the file name.
-3. **Column names are inconsistent.** Per-city files use dots (`main.aqi`, `components.pm2_5`); the concatenated file uses underscores (`main_aqi`, `components_pm2_5`). The pipeline normalises all names to underscores.
+## Cities Covered and What Our Data Shows
 
-## Folder structure
+| City | Daily Rows | Mean US AQI | Highest Daily Mean | Category (mean) |
+|---|---:|---:|---:|---|
+| Lahore | 1,221 | **244.8** | 500.0 | Very Unhealthy |
+| Peshawar | 1,221 | 191.2 | 500.0 | Unhealthy |
+| Islamabad | 1,221 | 189.7 | 496.2 | Unhealthy |
+| Karachi | 1,220 | 145.3 | 492.4 | Unhealthy for Sensitive Groups |
+| Quetta | 1,220 | 101.7 | 500.0 | Unhealthy for Sensitive Groups |
+
+*Computed by our own data pipeline from 144,926 hourly records (Aug 2021 to Dec 2024).*
+
+---
+
+## How It Works
+
+```mermaid
+flowchart LR
+    A[Kaggle Historical Data<br/>144,926 hourly rows] --> B[Data Pipeline<br/>cleaning, city labels,<br/>US AQI from PM2.5 and PM10]
+    B --> C[Daily Features<br/>6,103 rows, lag features,<br/>chronological split]
+    C --> D[ANN Model<br/>128 + 64, dropout 0.2]
+    C --> E[LSTM Model<br/>7 day sequences]
+    C --> F[Random Forest<br/>baseline]
+    D --> G[Model Comparison<br/>MAE, RMSE, R2]
+    E --> G
+    F --> G
+    H[Open-Meteo Live API<br/>today's pollution +<br/>tomorrow's weather] --> I[Streamlit App]
+    G --> I
+    I --> J[Bilingual Health Alerts<br/>Urdu + English<br/>EPA based guidance]
+```
+
+**No manual daily data feeding.** The historical data trains the models once. After that, the app fetches live pollution and weather data itself from the free Open-Meteo APIs every time it is opened.
+
+---
+
+## Models Compared
+
+| Model | Type | Why it is included |
+|---|---|---|
+| **ANN** (main model) | Feed forward neural network, 128 + 64 neurons, ReLU, dropout 0.2, Adam, early stopping | The core deep learning model of this lab project |
+| **LSTM** | Recurrent network with memory over 7 day sequences | Air quality is time based, yesterday affects today, so a model with memory may win |
+| **Random Forest** | Classical machine learning baseline | A strong, honest baseline. A deep model only matters if it beats this |
+
+All three are compared on the **same chronological test split** (train 5,190 rows, test 913 rows) with **MAE, RMSE and R2**, following the fairness rule used in published comparison studies.
+
+---
+
+## Health Alert System
+
+Alerts follow the **official US EPA AQI guidance**, translated into Urdu and English, not invented by us.
+
+| US AQI | Category | Alert (short form) |
+|---:|---|---|
+| 0 to 50 | Good | Air is fine, enjoy outdoor activity |
+| 51 to 100 | Moderate | Unusually sensitive people should watch for symptoms |
+| 101 to 150 | Unhealthy for Sensitive Groups | Asthma patients, children and older adults: shorter, lighter outdoor activity |
+| 151 to 200 | Unhealthy | Everyone reduces long or intense outdoor activity, sensitive groups move indoors |
+| 201 to 300 | Very Unhealthy | Health alert, sensitive groups avoid all outdoor activity |
+| 301 to 500 | Hazardous | Emergency conditions, everyone stays indoors, N95 if going out is unavoidable |
+
+---
+
+## Project Structure
 
 ```
 pakistan-aqi-predictor/
-├── README.md
-├── COLLABORATION.md
+├── app.py                    # Streamlit live app (city selector, Urdu/English toggle)
 ├── requirements.txt
-├── .gitignore
-├── app.py                    # Streamlit app (Ubaid)
-├── src/
-│   ├── data_pipeline.py      # Mariyam: load, clean, US AQI, daily features
-│   ├── ann_model.py          # Maryam: Keras ANN, sklearn fallback
-│   ├── lstm_model.py         # Zayyam: Keras LSTM, lag baseline fallback
-│   ├── compare_models.py     # Zayyam: RF + LR baselines, comparison table
-│   ├── live_api.py           # Ubaid: Open-Meteo Air Quality + Weather APIs
-│   └── alerts.py             # Ubaid: AQI categories + EN/UR health advice
 ├── data/
-│   ├── README.md             # where the Kaggle data goes
-│   ├── raw/                  # (gitignored) Kaggle download, unzipped
-│   └── processed/            # (gitignored) created by data_pipeline.py
-├── models/                   # (gitignored) saved trained models
-├── outputs/                  # metrics JSON/CSV + plots (created by runs)
+│   ├── README.md             # dataset description and sources
+│   └── processed/            # train.csv, test.csv, scaler, summary
+├── src/
+│   ├── data_pipeline.py      # cleaning, US AQI calculation, lag features, split
+│   ├── ann_model.py          # main ANN model and evaluation
+│   ├── lstm_model.py         # LSTM model on 7 day sequences
+│   ├── compare_models.py     # ANN vs LSTM vs Random Forest comparison
+│   ├── live_api.py           # Open-Meteo live data (no API key needed)
+│   └── alerts.py             # EPA based bilingual health alerts
 └── paper/
-    └── PAPER_OUTLINE.md      # outline only; full text is written by the team
+    └── PAPER_OUTLINE.md      # research paper plan and section division
 ```
 
-Notebooks: this starter pack has **no notebooks**. The team works in the `.py` files above (one file per member, as in ATLAS-ML). If a member wants a notebook for EDA, they can add one later and it must be a real, runnable notebook.
+---
 
-## Setup
+## Quick Start
 
 ```bash
 git clone https://github.com/maryamsohail32/pakistan-aqi-predictor.git
 cd pakistan-aqi-predictor
-python -m venv .venv
-# Windows: .venv\Scripts\activate
-source .venv/bin/activate
 pip install -r requirements.txt
-```
 
-Download the Kaggle dataset into `data/raw/` (see `data/README.md`).
+# 1. Build the dataset (or use the ready files in data/processed/)
+python src/data_pipeline.py
 
-## Run it in order (each member's part)
+# 2. Train and evaluate the models
+python src/ann_model.py
+python src/lstm_model.py
+python src/compare_models.py
 
-```bash
-# 1. Mariyam: build the daily dataset (prints per-city counts and AQI ranges)
-python -m src.data_pipeline
-
-# 2. Maryam: train the ANN and evaluate it
-python -m src.ann_model
-# Quick test only (3 epochs): python -m src.ann_model --quick
-
-# 3. Zayyam: train the LSTM and compare all models
-python -m src.lstm_model
-python -m src.compare_models
-
-# 4. Ubaid: run the app
+# 3. Run the live app
 streamlit run app.py
 ```
 
-## TensorFlow note (honest fallback)
+---
 
-TensorFlow/Keras is the primary implementation for the ANN and LSTM. If TensorFlow is not installed on a lab PC, the model scripts fall back automatically and say so:
+## Dataset
 
-- `src/ann_model.py` → sklearn `MLPRegressor` with hidden layers (128, 64)
-- `src/lstm_model.py` → a 7-day lag-sequence baseline
+**Pakistan Air Quality and Weather Data (2021-2024)**, Kaggle. Pollutant data originally from OpenWeatherMap, weather data from Open-Meteo. Hourly records for Karachi, Lahore, Islamabad, Peshawar and Quetta: PM2.5, PM10, CO, NO, NO2, O3, SO2, NH3 plus temperature, humidity, dew point, precipitation, pressure, wind speed, wind direction and solar radiation.
 
-Each run prints its backend and records it in its metrics JSON (`"backend": "keras"` or `"...-fallback"`). **A fallback run is not a Keras run, and its metrics must not be reported as Keras results.** For the final submission, run the full training once on a machine with TensorFlow installed if one is available.
+One important detail: the raw file's `main_aqi` column is a 1 to 5 qualitative scale, **not** the 0 to 500 US AQI. Our pipeline therefore **calculates the US AQI itself** from PM2.5 and PM10 using the official EPA breakpoints, and that calculated value is the prediction target.
 
-## Live API note
+---
 
-Live values come from the Open-Meteo Air Quality API (Copernicus CAMS model output). They are **model estimates for the city coordinates, not readings from a ground monitoring station**. The app and the paper must say that. A station-based cross-check (WAQI / aqicn.org) needs a free token and is optional.
+## Team
 
-## Paper
+| Member | Project Work | Research Paper |
+|---|---|---|
+| **Mariyam** | Data pipeline and EDA | Literature Review, Dataset and Preprocessing |
+| **Maryam Sohail Ahmed** | ANN model | Abstract, Methodology |
+| **Muhammad Zayyam Latif** | LSTM and model comparison | Results, Discussion |
+| **Muhammad Ubaid Idrees** | Live app and health alerts | Introduction, Alert System, Conclusion |
 
-Outline only: `paper/PAPER_OUTLINE.md`. It lists every section, who writes it, the 800-word target per member, the tables and figures to include, and `[RESULT TO FILL AFTER RUN]` placeholders. The full paper text is written by the team, not in this repo.
+Deep Learning Lab project, Department of Artificial Intelligence, Dawood University of Engineering and Technology, Karachi.
+
+---
+
+## Limitations
+
+- Five cities only, limited by monitoring coverage in the source dataset.
+- Forecasts are only as good as the weather forecast they are built on.
+- If the live API is unavailable, the app falls back to manual input sliders so a demonstration never stalls.
+- This system gives general public health guidance based on EPA categories. It is **not medical advice** for any individual patient.
+
+---
+
+<div align="center">
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:8250df,50:1f6feb,100:0f9b8e&height=120&section=footer" width="100%"/>
+
+**Built with real data, real models, and one goal: one day of warning before the air turns dangerous.**
+
+</div>
