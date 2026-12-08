@@ -56,6 +56,11 @@ def load_data(processed_dir=PROCESSED_DIR):
     """Load train/test daily data and the fitted scaler."""
     train = pd.read_csv(processed_dir / "train.csv", parse_dates=["date"])
     test = pd.read_csv(processed_dir / "test.csv", parse_dates=["date"])
+    # Safety net: the first days of each city have no lag features, so an
+    # older train.csv can contain NaNs. Drop those rows here too, so the
+    # model never crashes on NaN inputs even if the pipeline was not rerun.
+    train = train.dropna().reset_index(drop=True)
+    test = test.dropna().reset_index(drop=True)
     with open(processed_dir / "scaler.pkl", "rb") as f:
         saved = pickle.load(f)
     features = saved["features"]
@@ -68,8 +73,16 @@ def load_data(processed_dir=PROCESSED_DIR):
                 df[col] = 0
         return df
 
+    # Keep the city name for per-city reporting: get_dummies() removes the
+    # 'city' column, which used to make the per-city groupby in train()
+    # crash with KeyError: 'city'. Restoring it here fixes that for every
+    # caller of load_data().
+    train_city = train["city"].copy()
+    test_city = test["city"].copy()
     train = encode(train)
     test = encode(test)
+    train["city"] = train_city.values
+    test["city"] = test_city.values
     X_train = train[features].to_numpy(dtype=float)
     X_test = test[features].to_numpy(dtype=float)
     X_train = saved["scaler"].transform(X_train)
