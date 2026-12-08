@@ -1,0 +1,60 @@
+{
+  "backend": "keras",
+  "overall": {
+    "MAE": 30.066,
+    "RMSE": 42.296,
+    "R2": 0.7913
+  },
+  "per_city": {
+    "Islamabad": {
+      "MAE": 27.459,
+      "RMSE": 36.005,
+      "R2": 0.743
+    },
+    "Karachi": {
+      "MAE": 30.22,
+      "RMSE": 37.19,
+      "R2": 0.6668
+    },
+    "Lahore": {
+      "MAE": 36.897,
+      "RMSE": 50.989,
+      "R2": 0.7535
+    },
+    "Peshawar": {
+      "MAE": 34.996,
+      "RMSE": 52.524,
+      "R2": 0.7169
+    },
+    "Quetta": {
+      "MAE": 20.706,
+      "RMSE": 29.994,
+      "R2": 0.4094
+    }
+  },
+  "n_test": 913,
+  "features": [
+    "pm2_5",
+    "pm10",
+    "co",
+    "no2",
+    "o3",
+    "so2",
+    "temperature",
+    "humidity",
+    "wind_speed",
+    "precipitation",
+    "prev_day_aqi",
+    "prev_day_pm2_5",
+    "rolling3_aqi",
+    "day_of_week",
+    "month"
+  ],
+  "city_columns": [
+    "city_Islamabad",
+    "city_Karachi",
+    "city_Lahore",
+    "city_Peshawar",
+    "city_Quetta"
+  ]
+}

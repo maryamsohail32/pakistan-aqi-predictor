@@ -105,9 +105,9 @@ def _load_ann_prediction(city, live):
             "no2": live.get("nitrogen_dioxide") or 0.0,
             "o3": live.get("ozone") or 0.0,
             "so2": live.get("sulphur_dioxide") or 0.0,
-            "temperature": weather.get("temperature_max") or 0.0,
+            "temperature": ((weather.get("temperature_max") or 0.0) + (weather.get("temperature_min") or weather.get("temperature_max") or 0.0)) / 2,
             "humidity": weather.get("humidity_mean") or 0.0,
-            "wind_speed": weather.get("wind_speed_max") or 0.0,
+            "wind_speed": (weather.get("wind_speed_max") or 0.0) / 3.6,  # Open-Meteo gives km/h, training data is m/s
             "precipitation": weather.get("precipitation_sum") or 0.0,
             # Lag features are not available live; use today's AQI as
             # the best available proxy and say so in the README.
@@ -124,7 +124,9 @@ def _load_ann_prediction(city, live):
         )
         x = np.hstack([x, city_vec])
         model = keras.models.load_model(model_path)
-        return round(float(model.predict(x, verbose=0)[0][0]), 1)
+        pred = float(model.predict(x, verbose=0)[0][0])
+        # US AQI scale is 0 to 500; clip model extrapolation to that range.
+        return round(max(0.0, min(500.0, pred)), 1)
     except Exception:
         return None
 
@@ -142,9 +144,9 @@ def _alert_card(alert, lang, t):
     else:
         st.subheader(f"AQI {alert['aqi']} - {alert['category_en']}")
         st.write(alert["advice_en"])
-        st.write(f"**{t['asthma']}:** {alert['sensitive_en']['asthma']}")
-        st.write(f"**{t['children']}:** {alert['sensitive_en']['children']}")
-        st.write(f"**{t['elderly']}:** {alert['sensitive_en']['elderly']}")
+        st.write(alert["sensitive_en"]["asthma"])
+        st.write(alert["sensitive_en"]["children"])
+        st.write(alert["sensitive_en"]["elderly"])
         st.caption(alert["disclaimer_en"])
 
 
