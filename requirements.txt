@@ -12,3 +12,5 @@ requests>=2.31
 matplotlib>=3.7
 streamlit>=1.30
 tensorflow>=2.15
+folium>=0.16
+streamlit-folium>=0.20
